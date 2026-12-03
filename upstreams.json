@@ -12,5 +12,54 @@
     "path": "skills/find-skills",
     "commit": "45c563664dd82f51edc34c4b0dc038a3fd774686",
     "license": "MIT"
+  },
+  "handoff": {
+    "repository": "https://github.com/mattpocock/skills",
+    "branch": "main",
+    "path": "skills/productivity/handoff",
+    "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "license": "MIT"
+  },
+  "writing-for-agents": {
+    "repository": "https://github.com/mattpocock/skills",
+    "branch": "main",
+    "path": "skills/productivity/writing-for-agents",
+    "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "license": "MIT"
+  },
+  "teach": {
+    "repository": "https://github.com/mattpocock/skills",
+    "branch": "main",
+    "path": "skills/productivity/teach",
+    "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "license": "MIT"
+  },
+  "to-questionnaire": {
+    "repository": "https://github.com/mattpocock/skills",
+    "branch": "main",
+    "path": "skills/productivity/to-questionnaire",
+    "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "license": "MIT"
+  },
+  "wait-what": {
+    "repository": "https://github.com/mattpocock/skills",
+    "branch": "main",
+    "path": "skills/productivity/wait-what",
+    "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "license": "MIT"
+  },
+  "grill-me": {
+    "repository": "https://github.com/mattpocock/skills",
+    "branch": "main",
+    "path": "skills/productivity/grill-me",
+    "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "license": "MIT"
+  },
+  "grilling": {
+    "repository": "https://github.com/mattpocock/skills",
+    "branch": "main",
+    "path": "skills/productivity/grilling",
+    "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "license": "MIT"
   }
 }

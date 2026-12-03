@@ -7,6 +7,13 @@
 | [`confirm-before-action`](skills/confirm-before-action/SKILL.md) | 动手前复述目标、卡点、计划和假设，等用户确认后再执行。 |
 | [`find-skills`](skills/find-skills/SKILL.md) | 用 `$find-skills` 查找和评估可以安装的第三方 skill。 |
 | [`karpathy-guidelines`](skills/karpathy-guidelines/SKILL.md) | 编写、审查或重构代码时，明确假设、简化方案、控制改动范围，并设定可验证的目标。 |
+| [`handoff`](skills/handoff/SKILL.md) | 将当前会话整理成交接文档，供新会话继续工作。 |
+| [`writing-for-agents`](skills/writing-for-agents/SKILL.md) | 编写和改进面向 Agent 的 skill 与项目指令文档。 |
+| [`teach`](skills/teach/SKILL.md) | 在工作区维护跨会话的学习目标、资料和学习记录。 |
+| [`to-questionnaire`](skills/to-questionnaire/SKILL.md) | 将需要向他人确认的问题整理成 Markdown 问卷。 |
+| [`wait-what`](skills/wait-what/SKILL.md) | 补充背景，并用简明措辞和项目术语重讲上一条回复。 |
+| [`grill-me`](skills/grill-me/SKILL.md) | 手动启动 grilling 访谈，逐轮澄清方案和设计决策。 |
+| [`grilling`](skills/grilling/SKILL.md) | 通过分轮提问检验方案，理清决策依赖并给出建议。 |
 
 ## 本机使用
 
