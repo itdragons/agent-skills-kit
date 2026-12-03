@@ -62,6 +62,20 @@
     "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
     "license": "MIT"
   },
+  "grill-with-docs": {
+    "repository": "https://github.com/mattpocock/skills",
+    "branch": "main",
+    "path": "skills/engineering/grill-with-docs",
+    "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "license": "MIT"
+  },
+  "domain-modeling": {
+    "repository": "https://github.com/mattpocock/skills",
+    "branch": "main",
+    "path": "skills/engineering/domain-modeling",
+    "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "license": "MIT"
+  },
   "code-tour": {
     "repository": "https://github.com/affaan-m/ecc",
     "branch": "main",

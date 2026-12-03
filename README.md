@@ -6,7 +6,9 @@
 | --- | --- | --- |
 | [`confirm-before-action`](skills/confirm-before-action/SKILL.md) | 动手前复述目标、卡点、计划和假设，等用户确认后再执行。 | [itdragons](https://github.com/itdragons/agent-skills-kit) |
 | [`grill-me`](skills/grill-me/SKILL.md) | 手动启动 grilling 访谈，逐轮澄清方案和设计决策。 | [Matt Pocock](https://github.com/mattpocock/skills) |
+| [`grill-with-docs`](skills/grill-with-docs/SKILL.md) | 手动启动 grilling 访谈并同步进行领域建模，实时沉淀术语表和 ADR。 |  |
 | [`grilling`](skills/grilling/SKILL.md) | 通过分轮提问检验方案，理清决策依赖并给出建议。 |  |
+| [`domain-modeling`](skills/domain-modeling/SKILL.md) | 在设计过程中统一领域术语、挑战边界场景并维护 `GLOSSARY.md` 与 ADR。 |  |
 | [`handoff`](skills/handoff/SKILL.md) | 将当前会话整理成交接文档，供新会话继续工作。 |  |
 | [`teach`](skills/teach/SKILL.md) | 在工作区维护跨会话的学习目标、资料和学习记录。 |  |
 | [`to-questionnaire`](skills/to-questionnaire/SKILL.md) | 将需要向他人确认的问题整理成 Markdown 问卷。 |  |
