@@ -17,3 +17,13 @@ ln -s "$PWD/skills/confirm-before-action" "$HOME/.agents/skills/confirm-before-a
 ```
 
 在需求前加上 `$confirm-before-action` 即可调用。修改 skill 时直接编辑仓库里的 `SKILL.md`，用实际任务验证行为，再提交变更。
+
+## 仓库校验
+
+在仓库根目录运行以下命令。脚本使用 Ruby 自带的 YAML 和 JSON 库。
+
+```bash
+./scripts/check-skills
+```
+
+脚本检查 skill 的 YAML frontmatter、README 表格和 `upstreams.json` 中的目录对应关系。
