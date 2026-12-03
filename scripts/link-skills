@@ -1,35 +1,34 @@
-#!/usr/bin/env ruby
-# frozen_string_literal: true
+#!/bin/sh
+set -eu
 
-require "fileutils"
+skills_dir=$(CDPATH= cd -P "$(dirname "$0")/../skills" && pwd -P)
+destination="$HOME/.agents/skills"
+mkdir -p "$destination"
 
-skills_dir = File.realpath(File.join(__dir__, "..", "skills"))
-destination = File.join(Dir.home, ".agents", "skills")
-FileUtils.mkdir_p(destination)
-abort "Install directory resolves to the repository's skills directory: #{destination}" if File.identical?(destination, skills_dir)
+if [ "$(CDPATH= cd -P "$destination" && pwd -P)" = "$skills_dir" ]; then
+    printf 'Install directory resolves to the repository skills directory: %s\n' "$destination" >&2
+    exit 1
+fi
 
-failed = false
-Dir.glob(File.join(skills_dir, "*", "SKILL.md")).sort.each do |skill_file|
-  next unless File.file?(skill_file)
+failed=0
+for skill_file in "$skills_dir"/*/SKILL.md; do
+    [ -f "$skill_file" ] || continue
+    source=$(dirname "$skill_file")
+    target="$destination/$(basename "$source")"
 
-  source = File.dirname(skill_file)
-  target = File.join(destination, File.basename(source))
-
-  begin
-    File.symlink(source, target)
-    puts "Linked #{target} -> #{source}"
-  rescue Errno::EEXIST
-    if File.symlink?(target) && File.identical?(target, source)
-      puts "Reused #{target} -> #{source}"
+    if [ -L "$target" ] &&
+        resolved=$(CDPATH= cd -P "$target" 2>/dev/null && pwd -P) &&
+        [ "$resolved" = "$(CDPATH= cd -P "$source" && pwd -P)" ]; then
+        printf 'Reused %s -> %s\n' "$target" "$source"
+    elif [ -e "$target" ] || [ -L "$target" ]; then
+        printf 'Conflict at %s: expected a link to %s; existing path preserved\n' "$target" "$source" >&2
+        failed=1
+    elif ln -s "$source" "$destination"; then
+        printf 'Linked %s -> %s\n' "$target" "$source"
     else
-      detail = File.symlink?(target) ? "existing link points to #{File.readlink(target)}" : "path already exists"
-      warn "Conflict at #{target}: #{detail}; expected a link to #{source}"
-      failed = true
-    end
-  rescue SystemCallError => error
-    warn "Could not link #{target}: #{error.message}"
-    failed = true
-  end
-end
+        printf 'Could not link %s to %s\n' "$target" "$source" >&2
+        failed=1
+    fi
+done
 
-exit 1 if failed
+exit "$failed"

@@ -19,7 +19,7 @@
 
 ## 本机使用
 
-在仓库根目录运行以下命令，将仓库中的 skill 批量链接到 `~/.agents/skills`。脚本需要 Ruby。
+在仓库根目录运行以下命令，将仓库中的 skill 批量链接到 `~/.agents/skills`。脚本使用 POSIX sh。
 
 ```bash
 ./scripts/link-skills
