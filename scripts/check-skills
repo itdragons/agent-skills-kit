@@ -1,0 +1,60 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+require "yaml"
+
+def nonempty_string?(value)
+  value.is_a?(String) && !value.strip.empty?
+end
+
+Dir.chdir(File.expand_path("..", __dir__))
+errors = []
+skill_paths = Dir.glob("skills/*/SKILL.md").select { |path| File.file?(path) }.sort
+
+skill_paths.each do |path|
+  frontmatter = File.read(path, encoding: "UTF-8")[/\A---\r?\n(.*?)^---[ \t]*\r?$/m, 1]
+  unless frontmatter
+    errors << "#{path}: missing YAML frontmatter"
+    next
+  end
+
+  metadata = YAML.safe_load(frontmatter)
+  name = File.basename(File.dirname(path))
+  unless metadata.is_a?(Hash) && metadata["name"] == name &&
+         name.match?(/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/) && name.length <= 64 &&
+         nonempty_string?(metadata["description"])
+    errors << "#{path}: expected name matching its directory and a non-empty description"
+  end
+rescue Psych::Exception => error
+  errors << "#{path}: #{error.message}"
+end
+
+readme_paths = File.readlines("README.md", encoding: "UTF-8")
+                   .map { |line| line[/^\s*\|\s*\[[^\]]+\]\((skills\/[^\/\s]+\/SKILL\.md)\)\s*\|/, 1] }.compact
+(skill_paths - readme_paths).each { |path| errors << "README.md: missing table entry for #{path}" }
+(readme_paths - skill_paths).uniq.each { |path| errors << "README.md: stale table entry for #{path}" }
+readme_paths.group_by(&:itself).each do |path, matches|
+  errors << "README.md: duplicate entry for #{path}" if matches.length > 1
+end
+
+begin
+  upstreams = JSON.parse(File.read("upstreams.json", encoding: "UTF-8"))
+  if upstreams.is_a?(Hash)
+    upstreams.each do |name, entry|
+      expected_path = "skills/#{name}"
+      unless entry.is_a?(Hash) && nonempty_string?(entry["path"]) &&
+             skill_paths.include?("#{expected_path}/SKILL.md")
+        errors << "upstreams.json: #{name.inspect} must name an existing skill in #{expected_path}"
+      end
+    end
+  else
+    errors << "upstreams.json: expected an object keyed by skill name"
+  end
+rescue JSON::ParserError => error
+  errors << "upstreams.json: #{error.message}"
+end
+
+abort errors.join("\n") unless errors.empty?
+
+puts "Checked frontmatter and README for #{skill_paths.length} skills, and #{upstreams.length} upstream records."
