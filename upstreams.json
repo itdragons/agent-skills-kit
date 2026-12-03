@@ -61,5 +61,19 @@
     "path": "skills/productivity/grilling",
     "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
     "license": "MIT"
+  },
+  "code-tour": {
+    "repository": "https://github.com/affaan-m/ecc",
+    "branch": "main",
+    "path": "skills/code-tour",
+    "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+    "license": "MIT"
+  },
+  "codebase-onboarding": {
+    "repository": "https://github.com/affaan-m/ecc",
+    "branch": "main",
+    "path": "skills/codebase-onboarding",
+    "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+    "license": "MIT"
   }
 }
