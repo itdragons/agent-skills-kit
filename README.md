@@ -39,3 +39,11 @@
 ```
 
 脚本读取 `upstreams.json`，展示记录的 commit、上游分支最新 commit，以及 skill 目录和许可证的相关差异。检查在临时目录进行，不会导入文件或修改来源记录。发现差异后，按 AGENTS.md 的流程确认目标 commit 再导入。
+
+确认差异后，用 skill 名和已确认的完整 commit 导入：
+
+```bash
+./scripts/update-upstream <skill-name> <confirmed-full-commit>
+```
+
+脚本要求该 skill 和来源记录没有本地改动，且已有正确的本机软链接。导入会保留许可证和版权声明，更新 `upstreams.json`，验证软链接并运行 `./scripts/check-skills`。验证失败时恢复原副本和来源记录。

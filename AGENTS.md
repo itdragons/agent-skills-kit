@@ -9,7 +9,7 @@
 
 ## 第三方 Skill 更新
 
-1. 从 `upstreams.json` 读取上游仓库、跟踪分支、skill 路径和当前导入的 commit。获取分支最新 commit，对比两个 commit 中的 skill 目录及适用的许可证声明。
+1. 运行 `./scripts/check-upstreams`，检查来源记录、上游分支最新 commit，以及 skill 和许可证差异。
 2. 向用户展示当前和目标 commit，以及相关文件的新增、修改和删除。重点指出指令、脚本和许可证的变化。若无相关差异，报告检查结果并结束。若有差异，等待用户明确确认目标 commit 后再导入。
-3. 用户确认后，从已确认的 commit 更新仓库中的 skill 副本，保留适用的许可证及版权声明，并同步更新 `upstreams.json` 中的 commit 记录。
-4. 验证 `~/.agents/skills/<skill-name>` 仍是指向仓库内对应目录的软链接，且通过链接读取的 `SKILL.md` 与仓库副本一致。
+3. 用户确认后，运行 `./scripts/update-upstream <skill-name> <confirmed-full-commit>`。使用用户确认的完整 commit。脚本保留许可证和版权声明，并更新 `upstreams.json` 中的 commit 记录。
+4. 确认脚本已验证 `~/.agents/skills/<skill-name>` 的软链接，并通过 `./scripts/check-skills`，再提交更新。

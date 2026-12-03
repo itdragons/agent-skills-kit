@@ -1,0 +1,105 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "fileutils"
+require "json"
+require "open3"
+require "tmpdir"
+
+def git(directory, *arguments)
+  output, status = Open3.capture2e("git", "-C", directory, *arguments)
+  raise output.strip unless status.success?
+
+  output
+end
+
+def require_clean_import_paths(root, skill, manifest)
+  status = git(root, "status", "--porcelain", "--untracked-files=all",
+               "--ignored", "--", skill, manifest)
+  raise "Commit or set aside local changes before importing:\n#{status}" unless status.empty?
+end
+
+def verify_link(link, skill)
+  unless File.symlink?(link) && File.realpath(link) == skill &&
+         File.readable?(File.join(link, "SKILL.md"))
+    raise "Expected #{link} to link to #{skill} with a readable SKILL.md"
+  end
+end
+
+def copy_notices(directory, target)
+  Dir.children(directory).sort.each do |name|
+    next unless name.match?(/\A(?:licen[cs]e|copying|notice|thirdpartynotice)/i)
+
+    source = File.join(directory, name)
+    destination = File.join(target, name)
+    next unless File.file?(source) && !File.symlink?(source)
+    next if File.exist?(destination) || File.symlink?(destination)
+
+    FileUtils.cp(source, destination)
+  end
+end
+
+name, commit = ARGV
+unless ARGV.length == 2 && name.match?(/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/) &&
+       commit.match?(/\A[0-9a-f]{40}\z/)
+  abort "Usage: ./scripts/update-upstream <skill-name> <confirmed-full-commit>"
+end
+
+root = File.realpath(File.join(__dir__, ".."))
+manifest = File.join(root, "upstreams.json")
+skill = File.join(root, "skills", name)
+link = File.join(Dir.home, ".agents", "skills", name)
+
+begin
+  records = JSON.parse(File.read(manifest, encoding: "UTF-8"))
+  entry = records.fetch(name) { raise "Unknown third-party skill: #{name}" }
+  require_clean_import_paths(root, skill, manifest)
+  verify_link(link, skill)
+
+  Dir.mktmpdir(".upstream-import-", root) do |stage|
+    upstream = File.join(stage, "upstream")
+    git(stage, "init", "--quiet", upstream)
+    git(upstream, "fetch", "--quiet", "--depth=1", "--no-tags", "--",
+        entry.fetch("repository"), commit)
+    fetched = git(upstream, "rev-parse", "FETCH_HEAD^{commit}").strip
+    raise "Fetched #{fetched}, expected #{commit}" unless fetched == commit
+
+    git(upstream, "checkout", "--quiet", "--detach", commit)
+    source = File.realpath(File.join(upstream, entry.fetch("path")))
+    unless source.start_with?(upstream + "/") && File.file?(File.join(source, "SKILL.md"))
+      raise "Confirmed commit has no SKILL.md in the recorded upstream directory"
+    end
+
+    replacement = File.join(stage, "replacement")
+    FileUtils.cp_r(source, replacement)
+    copy_notices(upstream, replacement)
+    copy_notices(skill, replacement)
+
+    entry["commit"] = commit
+    new_manifest = File.join(stage, "upstreams.json")
+    File.write(new_manifest, JSON.pretty_generate(records) + "\n")
+
+    require_clean_import_paths(root, skill, manifest)
+    verify_link(link, skill)
+    backup = File.join(stage, "previous-skill")
+    manifest_backup = File.join(stage, "previous-upstreams.json")
+    FileUtils.cp(manifest, manifest_backup)
+    installed = false
+    begin
+      File.rename(skill, backup)
+      File.rename(replacement, skill)
+      installed = true
+      File.rename(new_manifest, manifest)
+      verify_link(link, skill)
+      raise "check-skills failed" unless system(File.join(__dir__, "check-skills"))
+    rescue StandardError, Interrupt
+      File.rename(skill, replacement) if installed
+      File.rename(backup, skill) if File.directory?(backup)
+      File.rename(manifest_backup, manifest)
+      raise
+    end
+  end
+  puts "Imported #{name} at #{commit}; verified #{link}."
+rescue StandardError, Interrupt => error
+  abort "Import failed: #{error.message}"
+end
