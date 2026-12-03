@@ -5,6 +5,7 @@
 | Skill | 用途 |
 | --- | --- |
 | [`confirm-before-action`](skills/confirm-before-action/SKILL.md) | 动手前复述目标、卡点、计划和假设，等用户确认后再执行。 |
+| [`find-skills`](skills/find-skills/SKILL.md) | 用 `$find-skills` 查找和评估可以安装的第三方 skill。 |
 
 ## 本机使用
 
