@@ -18,6 +18,7 @@
 | [`find-skills`](skills/find-skills/SKILL.md) | 用 `$find-skills` 查找和评估可以安装的第三方 skill。 | [Vercel Labs](https://github.com/vercel-labs/skills) |
 | [`code-tour`](skills/code-tour/SKILL.md) | 按执行路径和关键节点生成代码导览，梳理具体模块实现。 | [Everything Claude Code](https://github.com/affaan-m/ecc) |
 | [`codebase-onboarding`](skills/codebase-onboarding/SKILL.md) | 分析陌生代码库，生成架构地图、核心入口和规范指南。 |  |
+| [`prompt-engineering-patterns`](skills/prompt-engineering-patterns/SKILL.md) | 掌握高级提示词工程模式，包括 System Prompt 设计、思维链、Few-shot 与结构化输出。 | [wshobson/agents](https://github.com/wshobson/agents) |
 
 ## 本机使用
 
