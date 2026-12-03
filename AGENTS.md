@@ -7,6 +7,15 @@
 
 新增或更新任何 skill 后，在提交前从仓库根目录运行 `./scripts/check-skills`，修正报告的问题并确认检查通过。
 
+## 安装 Skill 到 Codex 或 Antigravity
+
+使用绝对路径创建软链接，按使用范围选择安装位置：
+
+- 仅在单个项目使用时，将该项目的 `.agents/skills/<skill-name>` 链接到仓库中的 skill 目录。两个平台都读取该路径。
+- 全局安装时，将 [`~/.agents/skills/<skill-name>`](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) 链接到仓库中的 skill 目录。需要在 Antigravity 使用时，再将 [`~/.gemini/config/skills/<skill-name>`](https://antigravity.google/docs/skills) 链接到 `~/.agents/skills/<skill-name>`。
+
+按上面的维护约定复用正确链接、保留并报告冲突，验证安装路径最终指向预期的仓库目录且能读取 `SKILL.md`。
+
 ## 第三方 Skill 更新
 
 1. 运行 `./scripts/check-upstreams`，检查来源记录、上游分支最新 commit，以及 skill 和许可证差异。
