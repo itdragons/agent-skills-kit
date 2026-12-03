@@ -29,3 +29,13 @@
 ```
 
 脚本检查 skill 的 YAML frontmatter、README 表格和 `upstreams.json` 中的目录对应关系。
+
+## 检查第三方 skill 更新
+
+在仓库根目录运行以下命令。脚本需要 Ruby、Git 和上游仓库的访问权限。
+
+```bash
+./scripts/check-upstreams
+```
+
+脚本读取 `upstreams.json`，展示记录的 commit、上游分支最新 commit，以及 skill 目录和许可证的相关差异。检查在临时目录进行，不会导入文件或修改来源记录。发现差异后，按 AGENTS.md 的流程确认目标 commit 再导入。

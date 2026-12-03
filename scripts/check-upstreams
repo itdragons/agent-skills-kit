@@ -1,0 +1,65 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+require "open3"
+require "tmpdir"
+
+def git(directory, *arguments)
+  output, status = Open3.capture2e("git", "-C", directory, *arguments)
+  raise output.strip unless status.success?
+
+  output
+end
+
+manifest = File.expand_path("../upstreams.json", __dir__)
+upstreams = JSON.parse(File.read(manifest, encoding: "UTF-8"))
+failed = false
+
+upstreams.each do |name, entry|
+  puts "\n== #{name} =="
+  current = entry.fetch("commit")
+  branch = "refs/heads/#{entry.fetch('branch')}"
+  repository = entry.fetch("repository")
+  puts "Recorded commit: #{current}"
+
+  Dir.mktmpdir("check-upstream-") do |directory|
+    git(directory, "init", "--quiet")
+    git(directory, "fetch", "--quiet", "--depth=1", "--no-tags", "--", repository, branch)
+    latest = git(directory, "rev-parse", "FETCH_HEAD").strip
+    puts "Upstream commit: #{latest} (#{repository} #{branch})"
+    if current == latest
+      puts "Already up to date."
+      next
+    end
+
+    git(directory, "fetch", "--quiet", "--depth=1", "--no-tags", "--", repository, current)
+    paths = [":(literal)#{entry.fetch('path')}", ":(glob,icase)licen[cs]e*",
+             ":(glob,icase)copying*", ":(glob,icase)*notice*"]
+    diff = git(directory, "--no-pager", "diff", "--no-color", "--no-ext-diff", "--no-textconv",
+               "--binary", current, latest, "--", *paths)
+    readme_versions = [current, latest].map do |commit|
+      readme = git(directory, "ls-tree", "--name-only", commit, "--", "README.md").strip
+      next "" if readme.empty?
+
+      git(directory, "show", "#{commit}:#{readme}")[/^\#{1,6}[ \t]+Licen[cs]e[ \t]*\r?$(.*?)(?=^\#{1,6}[ \t]|\z)/mi].to_s
+    end
+    if diff.empty? && readme_versions.uniq.length == 1
+      puts "Upstream moved, but skill and license files are unchanged."
+    else
+      puts diff unless diff.empty?
+      if readme_versions.uniq.length > 1
+        puts "README.md license section before and after:"
+        [current, latest].zip(readme_versions).each do |commit, section|
+          puts "--- #{commit}"
+          puts(section.empty? ? "(no license section)" : section.strip)
+        end
+      end
+    end
+  end
+rescue KeyError, RuntimeError, SystemCallError => error
+  warn "#{name}: could not check upstream: #{error.message}"
+  failed = true
+end
+
+exit 1 if failed
