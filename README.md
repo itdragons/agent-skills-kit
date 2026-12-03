@@ -10,13 +10,15 @@
 
 ## 本机使用
 
-将已有的本机安装目录迁移到仓库后，从仓库根目录创建软链接。
+在仓库根目录运行以下命令，将仓库中的 skill 批量链接到 `~/.agents/skills`。脚本需要 Ruby。
 
 ```bash
-ln -s "$PWD/skills/confirm-before-action" "$HOME/.agents/skills/confirm-before-action"
+./scripts/link-skills
 ```
 
-在需求前加上 `$confirm-before-action` 即可调用。修改 skill 时直接编辑仓库里的 `SKILL.md`，用实际任务验证行为，再提交变更。
+脚本会复用正确的软链接。遇到同名目录、文件或指向其他位置的链接时，会报告冲突并保留该路径，同时继续处理其余 skill。有冲突时退出状态为非零。
+
+在需求前加上 skill 名即可调用，例如 `$confirm-before-action`。修改 skill 时直接编辑仓库中的 `SKILL.md`。
 
 ## 仓库校验
 

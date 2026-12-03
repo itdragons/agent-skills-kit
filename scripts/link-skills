@@ -1,0 +1,35 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "fileutils"
+
+skills_dir = File.realpath(File.join(__dir__, "..", "skills"))
+destination = File.join(Dir.home, ".agents", "skills")
+FileUtils.mkdir_p(destination)
+abort "Install directory resolves to the repository's skills directory: #{destination}" if File.identical?(destination, skills_dir)
+
+failed = false
+Dir.glob(File.join(skills_dir, "*", "SKILL.md")).sort.each do |skill_file|
+  next unless File.file?(skill_file)
+
+  source = File.dirname(skill_file)
+  target = File.join(destination, File.basename(source))
+
+  begin
+    File.symlink(source, target)
+    puts "Linked #{target} -> #{source}"
+  rescue Errno::EEXIST
+    if File.symlink?(target) && File.identical?(target, source)
+      puts "Reused #{target} -> #{source}"
+    else
+      detail = File.symlink?(target) ? "existing link points to #{File.readlink(target)}" : "path already exists"
+      warn "Conflict at #{target}: #{detail}; expected a link to #{source}"
+      failed = true
+    end
+  rescue SystemCallError => error
+    warn "Could not link #{target}: #{error.message}"
+    failed = true
+  end
+end
+
+exit 1 if failed
