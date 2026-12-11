@@ -89,5 +89,12 @@
     "path": "skills/codebase-onboarding",
     "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
     "license": "MIT"
+  },
+  "ponytail": {
+    "repository": "https://github.com/DietrichGebert/ponytail",
+    "branch": "main",
+    "path": "skills/ponytail",
+    "commit": "14f133a35df6c6e629faaec19135c0aa79d05665",
+    "license": "MIT"
   }
 }
